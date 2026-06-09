@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Prestige Selection - Boutique de Vêtements</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+        }
+
+        :root {
+            --rose: #E91E8C;
+            --bleu: #0066CC;
+            --rose-clair: #FFB6D9;
+            --bleu-clair: #B3D9FF;
+            --gris: #f5f5f5;
+            --gris-fonce: #333;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            line-height: 1.6;
+            color: var(--gris-fonce);
+            background: white;
+        }
+
+        /* ============ HEADER MOBILE ============ */
+        header {
+            background: linear-gradient(135deg, var(--rose) 0%, var(--bleu) 100%);
+            color: white;
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.3rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            flex: 1;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .search-icon, .cart-icon, .menu-icon {
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .search-icon:active, .cart-icon:active, .menu-icon:active {
+            transform: scale(0.9);
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--rose-clair);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* ============ SEARCH BAR ============ */
+        .search-bar {
+            display: none;
+            padding: 1rem;
+            background: var(--gris);
+            border-bottom: 2px solid var(--rose);
+        }
+
+        .search-bar.active {
+            display: block;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid var(--bleu);
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        /* ============ HERO SECTION ============ */
+        .hero {
+            background: linear-gradient(135deg, var(--rose-clair) 0%, var(--bleu-clair) 100%);
+            padding: 2rem 1rem;
+            text-align: center;
+            color: white;
+        }
+
+        .hero h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .hero p {
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.95;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.7rem 1.5rem;
+            background: var(--rose);
+            color: white;
+            text-decoration: none;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+            font-weight: bold;
+            box-shadow: 0 4px 8px rgba(233, 30, 140, 0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* ============ MAIN CONTAINER ============ */
+        .container {
+            padding: 0 1rem;
+            max-width: 100%;
+        }
+
+        /* ============ CATEGORIES SECTION ============ */
+        .categories {
+            display: flex;
+            gap: 0.8rem;
+            margin: 1.5rem 0;
+            overflow-x: auto;
+            padding: 0.5rem 0;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .categories::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .categories::-webkit-scrollbar-track {
+            background: var(--gris);
+        }
+
+        .categories::-webkit-scrollbar-thumb {
+            background: var(--rose);
+            border-radius: 2px;
+        }
+
+        .category-btn {
+            padding: 0.6rem 1.2rem;
+            border: 2px solid var(--bleu);
+            background: white;
+            color: var(--bleu);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .category-btn.active {
+            background: var(--rose);
+            color: white;
+            border-color: var(--rose);
+        }
+
+        /* ============ SECTION TITLE ============ */
+        .section-title {
+            text-align: center;
+            font-size: 1.5rem;
+            margin: 2rem 0 1.5rem 0;
+            color: var(--bleu);
+        }
+
+        .section-title span {
+            color: var(--rose);
+        }
+
+        /* ============ PRODUCTS GRID ============ */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid var(--gris);
+        }
+
+        .product-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: var(--gris);
+        }
+
+        .product-info {
+            padding: 1rem;
+        }
+
+        .product-name {
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 0.3rem;
+            color: var(--bleu);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-description {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-rating {
+            color: #FFB800;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-price {
+            font-size: 1.2rem;
+            color: var(--rose);
+            font-weight: bold;
+            margin-bottom: 0.8rem;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            padding: 0.7rem;
+            background: linear-gradient(135deg, var(--rose) 0%, var(--bleu) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .add-to-cart:active {
+            transform: scale(0.95);
+        }
+
+        /* ============ BOTTOM NAVIGATION ============ */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 2px solid var(--gris);
+            display: flex;
+            justify-content: space-around;
+            z-index: 99;
+            box-shadow: 0 -2px 8px rgba(0,0,0,0.1);
+        }
+
+        .nav-item {
+            flex: 1;
+            padding: 0.8rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #666;
+            font-size: 0.85rem;
+            border-top: 3px solid transparent;
+        }
+
+        .nav-item.active {
+            color: var(--rose);
+            border-top-color: var(--rose);
+        }
+
+        .nav-item-icon {
+            font-size: 1.5rem;
+            margin-bottom: 0.3rem;
+        }
+
+        /* ============ MAIN CONTENT PADDING ============ */
+        main {
+            padding-bottom: 80px;
+        }
+
+        /* ============ MODAL ============ */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 20% auto;
+            padding: 1.5rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:active {
+            color: black;
+        }
+
+        /* ============ CART MODAL ============ */
+        .cart-modal-content {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--gris);
+            gap: 1rem;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: bold;
+            color: var(--bleu);
+            margin-bottom: 0.3rem;
+        }
+
+        .cart-item-price {
+            color: var(--rose);
+            font-weight: bold;
+        }
+
+        .remove-btn {
+            background: var(--rose);
+            color: white;
+            border: none;
+            padding: 0.5rem 0.8rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .cart-total {
+            font-size: 1.3rem;
+            color: var(--bleu);
+            font-weight: bold;
+            margin: 1.5rem 0;
+            text-align: right;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--rose) 0%, var(--bleu) 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        /* ============ FOOTER ============ */
+        footer {
+            background: linear-gradient(135deg, var(--bleu) 0%, var(--rose) 100%);
+            color: white;
+            padding: 2rem 1rem;
+            margin-top: 2rem;
+            text-align: center;
+        }
+
+        .footer-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 0.8rem;
+            font-size: 1rem;
+        }
+
+        .footer-section p, .footer-section a {
+            font-size: 0.9rem;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 0.5rem;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (min-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .product-image {
+                height: 220px;
+            }
+
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .bottom-nav {
+                display: none;
+            }
+
+            main {
+                padding-bottom: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <header>
+        <div class="header-content">
+            <div class="logo">✨ PRESTIGE</div>
+            <div class="header-icons">
+                <span class="search-icon" onclick="toggleSearch()">🔍</span>
+                <div style="position: relative;">
+                    <span class="cart-icon" onclick="openCart()">🛒</span>
+                    <span class="cart-count" id="cart-count">0</span>
+                </div>
+                <span class="menu-icon" onclick="toggleMenu()">☰</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- SEARCH BAR -->
+    <div class="search-bar" id="searchBar">
+        <input type="text" id="searchInput" placeholder="Rechercher un produit..." onkeyup="searchProducts()">
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <h1>Prestige Selection</h1>
+        <p>Vêtements de qualité à prix imbattables</p>
+        <button class="btn" onclick="document.getElementById('produits').scrollIntoView({behavior: 'smooth'})">
+            Découvrir
+        </button>
+    </section>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+        <section id="produits">
+            <h2 class="section-title">Nos <span>Produits</span></h2>
+
+            <!-- CATEGORIES -->
+            <div class="categories" id="categoriesContainer">
+                <button class="category-btn active" onclick="filterProducts('tous', this)">Tous</button>
+                <button class="category-btn" onclick="filterProducts('femmes', this)">👗 Femmes</button>
+                <button class="category-btn" onclick="filterProducts('hommes', this)">👔 Hommes</button>
+                <button class="category-btn" onclick="filterProducts('accessoires', this)">👜 Accessoires</button>
+                <button class="category-btn" onclick="filterProducts('chaussures', this)">👟 Chaussures</button>
+            </div>
+
+            <!-- PRODUCTS GRID -->
+            <div class="products-grid" id="products-grid">
+                <!-- Les produits seront insérés ici -->
+            </div>
+        </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="scrollToTop()">
+            <div class="nav-item-icon">🏠</div>
+            <div>Accueil</div>
+        </div>
+        <div class="nav-item" onclick="scrollToProducts()">
+            <div class="nav-item-icon">🛍️</div>
+            <div>Produits</div>
+        </div>
+        <div class="nav-item" onclick="openCart()">
+            <div class="nav-item-icon">🛒</div>
+            <div>Panier</div>
+        </div>
+        <div class="nav-item" onclick="openContact()">
+            <div class="nav-item-icon">📞</div>
+            <div>Contact</div>
+        </div>
+    </div>
+
+    <!-- CART MODAL -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content cart-modal-content">
+            <span class="close" onclick="closeCart()">&times;</span>
+            <h2 style="color: var(--bleu); margin-bottom: 1rem;">Votre Panier</h2>
+            <div id="cart-items"></div>
+            <div class="cart-total">Total: <span id="cart-total">0€</span></div>
+            <button class="checkout-btn" onclick="checkout()">Procéder au paiement</button>
+        </div>
+    </div>
+
+    <!-- CONTACT MODAL -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeContact()">&times;</span>
+            <h2 style="color: var(--bleu); margin-bottom: 1rem;">Contactez-nous</h2>
+            <div style="text-align: left;">
+                <p><strong>📧 Email:</strong> info@prestigeselection.com</p>
+                <p><strong>📱 Téléphone:</strong> +34 XXX XXX XXX</p>
+                <p><strong>📍 Adresse:</strong> Espagne</p>
+                <p style="margin-top: 1rem; font-size: 0.9rem; color: #666;">Nous répondons en 24h</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-section">
+            <h3>Prestige Selection</h3>
+            <p>Votre boutique de vêtements en ligne</p>
+        </div>
+        <div class="footer-section">
+            <p>&copy; 2026 Tous droits réservés</p>
+        </div>
+    </footer>
+
+    <script>
+        // PRODUCTS DATA
+        const products = [
+            {
+                id: 1,
+                name: "Robe Élégante Rose",
+                category: "femmes",
+                price: 49.99,
+                image: "https://storage.googleapis.com/cdo-fuelix-app-pr-5c588b.appspot.com//conversations/chat-u0HkcVDPx2I56s7D5ygJ/file-MgRAsFU2mxH57cshbvjz.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=firebase-functions-gsa%40cdo-fuelix-app-pr-5c588b.iam.gserviceaccount.com%2F20260223%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260223T062746Z&X-Goog-Expires=604800&X-Goog-SignedHeaders=host&X-Goog-Signature=1cb17d51816713de2cdd330b15c64e9b1355706dd46673320e986f196941d7952650fa45967f4c3d22ba8f3e8fc6a226de5f8c9644a4512fa883fc2d0e0e5863cb347812dcbbbe8f021608b91f4b96438e8cc9009869519c65717a594a406934b0b17e9f16b16ddc9e0e399dfaecdab2c889ea8197f1ce0f64d93a6a2ed57b03c0e2a282266dd2e119b11a2adefb9b7973600ebe085482935ced4c70a6e1140085f2eb549d676c71f1623daa831de25026528a31915d8b1878ab0cd1a0abbfa8de918bfb9a730137a8fc474e8fc93dfcb36a6e88d36cf9f003696925fa81ace66fb7ebee710cc15645a94129af89781b04284a4b548a8b8491df5ceff80e0b1b",
+                description: "Robe premium",
+                rating: 5
+            },
+            {
+                id: 2,
+                name: "Chemise Casual Bleu",
+                category: "hommes",
+                price: 34.99,
+                image: "https://storage.googleapis.com/cdo-fuelix-app-pr-5c588b.appspot.com//conversations/chat-u0HkcVDPx2I56s7D5ygJ/file-sLCiwdsIiu5BkDdksQbx.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=firebase-functions-gsa%40cdo-fuelix-app-pr-5c588b.iam.gserviceaccount.com%2F20260223%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260223T062745Z&X-Goog-Expires=604800&X-Goog-SignedHeaders=host&X-Goog-Signature=bfe170138d194168e650654471643dd574c691d22d5803e7ab586ea15ceea6ee6a802c7fe57aa57d90a76b5db158c81f0c0300652c77182a483df7867d870791e91d3c2b8f4dfcefc65b6ded80370c6ac7d165fa736259ca60b71d141d08365a41c62a60978186e8ea167fc7a472cbb25e4180a304de44b8f942127e9c9be709faa3693e724a4b173e0a66e6b1ebc9097dec696a919085338301dbda99c59321020485f8d11abdba89bd8da719dd334611f256bfeea0536f5ab326ac24fbbbe43b6ef8f1d9592ebe34f810168ca7217e3766a82932df443522d57a20bcff699f00c4bfc5e4f5344b41d35ebb89ee8bf5ea21a141cba964b10119083ba30b94fd",
+                description: "Chemise confortable",
+                rating: 4
+            },
+            {
+                id: 3,
+                name: "Accessoires Collection",
+                category: "accessoires",
+                price: 29.99,
+                image: "https://storage.googleapis.com/cdo-fuelix-app-pr-5c588b.appspot.com//conversations/chat-u0HkcVDPx2I56s7D5ygJ/file-rXJRckTi56j6SBXtyiHI.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=firebase-functions-gsa%40cdo-fuelix-app-pr-5c588b.iam.gserviceaccount.com%2F20260223%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260223T062746Z&X-Goog-Expires=604800&X-Goog-SignedHeaders=host&X-Goog-Signature=a59de68d980d27e0d88e563b90d4a3e518005cc2c20e7a900a40192c73b0a0f003ce9ec57160838f6d8889703d1c5307bab8a900c3e0c5adf2f7f757d4889e4960bd7c22779965a414b675669a5692ecc6eb0d2ff6ff27a1141910c2f25ed297d56f667871817dfeedfaef66784975823c15ed3b86fa993e266c888ea34b8eac17d1005615559a891b671a33bd51f203f29bed0da21c7d92b2effe86828dff2ebbeee46f107617ce02d4132acbfcf30ac0d6ec2115317396e7246ad1a71e7261d36d3ead4e925d916f1fd532340c1f16a27f9abb71dc08a14dd62980ed82c396d92af8206b4cf462c030645f13ec43d66ab6798f2457c00f787d65336e194d62",
+                description: "Accessoires tendance",
+                rating: 5
+            },
+            {
+                id: 4,
+                name: "Chaussures Premium",
+                category: "chaussures",
+                price: 79.99,
+                image: "https://storage.googleapis.com/cdo-fuelix-app-pr-5c588b.appspot.com//conversations/chat-u0HkcVDPx2I56s7D5ygJ/file-pNwJk0QrX6pu0I0g4CsD.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=firebase-functions-gsa%40cdo-fuelix-app-pr-5c588b.iam.gserviceaccount.com%2F20260223%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260223T062745Z&X-Goog-Expires=604800&X-Goog-SignedHeaders=host&X-Goog-Signature=69368acc8d464fef3cd63b60ec66ddd9cab1a1d5edd505f248a344b1eb5a3bee2987cddc04504237ebb6cb75542524f58c26755b626f44a5ad2098931334d850a3943e2bbed78e79253950133aa6271926446ab2b0b09dbbeec94c9c044d27caa7ede96ef48343405fd226373e7e32b5b053a0489f38576726670a1faa62d79658e515916d71ba54c25f0fa0ce50cf32f09090cc6bb2d3facc4b8f005a9e9ae288d6ec42f517598800d197e9fda3c35c479413dc09f0db27f5218b647b74bc969008f0fd6dd172e546deb3a1045e2af3d8d",
+                description: "Chaussures stylées",
+                rating: 5
+            },
+            {
+                id: 5,
+                name: "Pantalon Femme Bleu",
+                category: "femmes",
+                price: 44.99,
+                image: "https://storage.googleapis.com/cdo-fuelix-app-pr-5c588b.appspot.com//conversations/chat-u0HkcVDPx2I56s7D5ygJ/file-MgRAsFU2mxH57cshbvjz.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=firebase-functions-gsa%40cdo-fuelix-app-pr-5c588b.iam.gserviceaccount.com%2F20260223%2Fauto%2Fstorage%2Fgoog4_request&X-Goog-Date=20260223T062746Z&X-Goog-Expires=604800&X-Goog-SignedHeaders=host&X-Goog-Signature=1cb17d51816713de2cdd330b15c64e9b1355706dd46673320e986f196941d7952650fa45967f4c3d22ba8f3e8fc6a226de5f8c9644a4512fa883fc2d0e0e5863cb347812dcbbbe8f021608b91f4b96438e8cc9009869519c65717a594a406934b0b17e9f16b16ddc9e0e399dfaecdab2c889ea8197f1ce0f64d93a6a2ed57b03c0e2a282266dd2e119b11a2adefb9b7973600ebe085482935ced4c70a6e1140085f2eb549d676c71f1623daa831de25026528a31915d8b1878ab0cd1a0abbfa8de918bfb9a730137a8fc474e8fc93dfcb36a6e88d36cf9f003696925fa81ace66fb7ebee710cc15645a94129af89781b04284a4b548a8b8491df5ceff80e0b1b",
+                description: "Pantalon élégant",
+                rating: 4
+            },
+            {
+                id: 6,
+                name: "Veste Homme Rose",
+                category: "hommes",
+                price: 59.99,
+                image: "https://storage.googleapis.com/cdo-fuelix-app-pr-5c588b.appspot.com//conversations/chat-u0HkcVDPx2I56s7D5ygJ/file-sLCiwdsIiu5BkDdksQbx.png?X-Goog-Algorithm=GOOG4-RSA-SHA256&X-Goog-Credential=firebase-functions-gsa%40cdo-fuelix-app-pr-5c588b.iam.gserviceaccount.com%2F20260223%2Fauto%2Fs
